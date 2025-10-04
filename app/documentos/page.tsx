@@ -6,15 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { FileText, Download, Search, Scale, Users, Home, Building, Shield, ArrowLeft } from "lucide-react"
+import { FileText, Download, Search, Scale, Users, Home, Building, Shield, ArrowLeft, Receipt, FileCheck, FileSignature, Handshake, FilePen } from "lucide-react"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
+import DocumentGenerator from "@/components/document-generator"
 
 interface LegalDocument {
   id: string
   title: string
   description: string
-  category: "tutela" | "peticion" | "consulta" | "social" | "civil"
+  category: "tutela" | "peticion" | "consulta" | "social" | "civil" | "compraventa" | "escritura" | "arrendamiento" | "contrato"
   downloadUrl: string
   requirements: string[]
   instructions: string[]
@@ -106,6 +107,111 @@ const LEGAL_DOCUMENTS: LegalDocument[] = [
       "Conserve el original",
     ],
   },
+  {
+    id: "6",
+    title: "Compraventa de Bien Inmueble",
+    description: "Contrato de compraventa para propiedades inmuebles",
+    category: "compraventa",
+    downloadUrl: "/documents/compraventa-inmueble.pdf",
+    requirements: [
+      "Identificación de las partes",
+      "Descripción del inmueble",
+      "Precio y forma de pago",
+      "Certificado de libertad",
+      "Registro de propiedad",
+    ],
+    instructions: [
+      "Verifique la titularidad del vendedor",
+      "Realice promesa de compraventa",
+      "Pague impuestos de transferencia",
+      "Inscriba en registro de instrumentos públicos",
+      "Conserve copia autenticada",
+    ],
+  },
+  {
+    id: "7",
+    title: "Escritura Pública de Compraventa",
+    description: "Escritura pública para formalizar compraventa de bienes",
+    category: "escritura",
+    downloadUrl: "/documents/escritura-compraventa.pdf",
+    requirements: [
+      "Contrato de promesa de compraventa",
+      "Certificado de libertad y tradición",
+      "Pago de impuestos",
+      "Identificación de las partes",
+      "Presencia de testigos",
+    ],
+    instructions: [
+      "Acuda a notaría pública",
+      "Presente todos los documentos",
+      "Pague derechos notariales",
+      "Firme ante notario",
+      "Inscriba en registro correspondiente",
+    ],
+  },
+  {
+    id: "8",
+    title: "Contrato de Arrendamiento",
+    description: "Contrato para alquiler de bienes inmuebles",
+    category: "arrendamiento",
+    downloadUrl: "/documents/contrato-arrendamiento.pdf",
+    requirements: [
+      "Identificación de arrendador y arrendatario",
+      "Descripción del inmueble",
+      "Canon de arrendamiento",
+      "Plazo del contrato",
+      "Garantías",
+    ],
+    instructions: [
+      "Defina claramente las obligaciones",
+      "Establezca cláusulas de terminación",
+      "Registre si es mayor a 3 años",
+      "Conserve copia firmada",
+      "Renueve antes del vencimiento",
+    ],
+  },
+  {
+    id: "9",
+    title: "Contrato de Servicios",
+    description: "Contrato para prestación de servicios profesionales",
+    category: "contrato",
+    downloadUrl: "/documents/contrato-servicios.pdf",
+    requirements: [
+      "Identificación de las partes",
+      "Descripción del servicio",
+      "Precio y forma de pago",
+      "Plazo de ejecución",
+      "Obligaciones y responsabilidades",
+    ],
+    instructions: [
+      "Defina alcance del servicio",
+      "Establezca plazos y penalidades",
+      "Incluya cláusulas de confidencialidad",
+      "Firme ante testigos o notario",
+      "Conserve copia del contrato",
+    ],
+  },
+  {
+    id: "10",
+    title: "Testamento Abierto",
+    description: "Testamento otorgado ante notario público",
+    category: "escritura",
+    downloadUrl: "/documents/testamento-abierto.pdf",
+    requirements: [
+      "Capacidad testamentaria",
+      "Identificación del testador",
+      "Presencia de testigos",
+      "Declaración de últimas voluntades",
+      "Firma ante notario",
+    ],
+    instructions: [
+      "Consulte con abogado especializado",
+      "Defina claramente herederos y legados",
+      "Otorgue ante notario público",
+      "Conserve copia autenticada",
+      "Puede revocarse en cualquier momento",
+    ],
+  },
 ]
 
 const CATEGORIES = {
@@ -114,11 +220,17 @@ const CATEGORIES = {
   consulta: { name: "Consulta Previa", icon: Users, color: "bg-green-500" },
   social: { name: "Programas Sociales", icon: Home, color: "bg-purple-500" },
   civil: { name: "Derecho Civil", icon: Building, color: "bg-orange-500" },
+  compraventa: { name: "Compraventas", icon: Receipt, color: "bg-teal-500" },
+  escritura: { name: "Escrituras", icon: FileCheck, color: "bg-cyan-500" },
+  arrendamiento: { name: "Arrendamientos", icon: FileSignature, color: "bg-lime-500" },
+  contrato: { name: "Contratos", icon: Handshake, color: "bg-amber-500" },
 }
 
 export default function DocumentosPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
+  const [selectedDocument, setSelectedDocument] = useState<LegalDocument | null>(null)
+  const [isGeneratorOpen, setIsGeneratorOpen] = useState(false)
 
   const filteredDocuments = LEGAL_DOCUMENTS.filter((doc) => {
     const matchesSearch =
@@ -128,11 +240,14 @@ export default function DocumentosPage() {
     return matchesSearch && matchesCategory
   })
 
-  const handleDownload = (document: LegalDocument) => {
-    // In a real implementation, this would trigger the actual download
-    console.log(`Downloading: ${document.title}`)
-    // For demo purposes, we'll just show an alert
-    alert(`Descargando: ${document.title}\n\nEn una implementación real, esto descargaría el documento PDF.`)
+  const handleCreateDocument = (document: LegalDocument) => {
+    setSelectedDocument(document)
+    setIsGeneratorOpen(true)
+  }
+
+  const handleCloseGenerator = () => {
+    setIsGeneratorOpen(false)
+    setSelectedDocument(null)
   }
 
   return (
@@ -183,7 +298,7 @@ export default function DocumentosPage() {
                   />
                 </div>
                 <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full md:w-auto">
-                  <TabsList className="grid grid-cols-3 md:grid-cols-6 w-full">
+                  <TabsList className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-10 w-full">
                     <TabsTrigger value="all" className="text-xs">
                       Todos
                     </TabsTrigger>
@@ -201,6 +316,18 @@ export default function DocumentosPage() {
                     </TabsTrigger>
                     <TabsTrigger value="civil" className="text-xs">
                       Civil
+                    </TabsTrigger>
+                    <TabsTrigger value="compraventa" className="text-xs">
+                      Compraventas
+                    </TabsTrigger>
+                    <TabsTrigger value="escritura" className="text-xs">
+                      Escrituras
+                    </TabsTrigger>
+                    <TabsTrigger value="arrendamiento" className="text-xs">
+                      Arrendamientos
+                    </TabsTrigger>
+                    <TabsTrigger value="contrato" className="text-xs">
+                      Contratos
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -253,9 +380,9 @@ export default function DocumentosPage() {
                         </ul>
                       </div>
 
-                      <Button onClick={() => handleDownload(document)} className="w-full" size="sm">
-                        <Download className="w-4 h-4 mr-2" />
-                        Descargar PDF
+                      <Button onClick={() => handleCreateDocument(document)} className="w-full" size="sm">
+                        <FilePen className="w-4 h-4 mr-2" />
+                        Crear Documento
                       </Button>
                     </div>
                   </CardContent>
@@ -292,6 +419,12 @@ export default function DocumentosPage() {
           </Card>
         </div>
       </div>
+
+      <DocumentGenerator
+        document={selectedDocument}
+        isOpen={isGeneratorOpen}
+        onClose={handleCloseGenerator}
+      />
     </div>
   )
 }

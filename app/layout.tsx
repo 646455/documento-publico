@@ -5,8 +5,8 @@ import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Tu Asistente Legal',
+  description: 'Asistente legal especializado en derecho colombiano - derecho civil, laboral, familiar, procedimientos administrativos y documentación pública',
   generator: 'v0.app',
 }
 
